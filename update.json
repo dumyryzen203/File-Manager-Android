@@ -1,8 +1,8 @@
 {
-  "versionCode": 24,
-  "versionName": "1.4.12",
+  "versionCode": 25,
+  "versionName": "1.4.13",
   "encoding": "gzip+base64",
-  "downloadBytes": 5352808,
+  "downloadBytes": 5360544,
   "apkParts": [
     "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.gz.b64.000",
     "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.gz.b64.001",
@@ -11,6 +11,6 @@
     "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.gz.b64.004",
     "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.gz.b64.005"
   ],
-  "sha256": "179bdeb1c734ddbabf21459c56e906bb3ad1bc3147767fd9f2f1ca8ca3e9e0ee",
-  "notes": "Perbaikan pembaruan gagal bad base-64: bagian unduhan kini dipotong selaras dan aplikasi menggabungkan semua bagian sebelum membukanya. Termasuk semua perbaikan 1.4.11 (Terbaru bersih, Salin Langsung Ke Tujuan). / Fix for the bad base-64 update failure: download parts are now cut aligned and the app joins all parts before decoding. Includes all 1.4.11 improvements (clean Recent, Copy Directly to Destination)."
+  "sha256": "bd28532b993958fe29f14dd6c1e528c14fe5ccd6310691434eccde8623fab534",
+  "notes": "Baru: menyalin file besar (50 MB ke atas) ditawari Salin di Background. Proses berjalan di latar belakang dengan notifikasi progres dan tombol Batal, Anda bebas melakukan hal lain. Hasil ditulis ke file sementara dulu agar tidak ada file setengah jadi bila dibatalkan/gagal. / New: copying large files (50 MB and up) offers Copy in Background. It runs in the background with a progress notification and a Cancel button while you do other things. Results are written to a temporary file first so no half-finished file remains if cancelled or failed."
 }
