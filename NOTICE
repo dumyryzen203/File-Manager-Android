@@ -1,0 +1,14 @@
+FileBebas
+Copyright 2026 AnimasiID
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+Provided "AS IS" without warranty of any kind; the owner and contributors
+are not liable for damages or data loss arising from its use.
+
+This product includes third-party libraries in libs/, each under its own
+license:
+- Shizuku API (moe.shizuku) — Apache License 2.0
+- libadb-android / spake2-android — Apache License 2.0
+- Conscrypt — Apache License 2.0
+- Bouncy Castle (bcprov/bcpkix/bcutil) — Bouncy Castle Licence (MIT-style)
+- AndroidX annotation — Apache License 2.0

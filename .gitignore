@@ -1,0 +1,9 @@
+# Kunci tanda tangan — JANGAN pernah diunggah
+*.keystore
+*.jks
+# Hasil build
+build/
+*.apk
+*.idsig
+# Lokal
+local.properties
