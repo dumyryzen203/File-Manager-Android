@@ -1,18 +1,16 @@
 {
-  "versionCode": 22,
-  "versionName": "1.4.10",
-  "encoding": "base64",
-  "downloadBytes": 8018568,
+  "versionCode": 23,
+  "versionName": "1.4.11",
+  "encoding": "gzip+base64",
+  "downloadBytes": 5352700,
   "apkParts": [
-    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.000",
-    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.001",
-    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.002",
-    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.003",
-    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.004",
-    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.005",
-    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.006",
-    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.007"
+    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.gz.b64.000",
+    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.gz.b64.001",
+    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.gz.b64.002",
+    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.gz.b64.003",
+    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.gz.b64.004",
+    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.gz.b64.005"
   ],
-  "sha256": "dbf3b5cbac11f4ea9d0567129963d933b813766cef68c14bd509a09b53d3ce92",
-  "notes": "Pembaruan hemat data: mulai versi berikutnya unduhan pembaruan sekitar 5,4 MB (sebelumnya 8,0 MB) karena APK dikompres dulu; dialog pembaruan kini menampilkan ukuran unduhan. Pembaruan ke 1.4.10 ini masih memakai format lama agar versi 1.4.9 bisa naik. / Data-saving updates: from the next version, update downloads are about 5.4 MB (was 8.0 MB) because the APK is compressed first; the update dialog now shows the download size. This 1.4.10 update still uses the old format so 1.4.9 can upgrade."
+  "sha256": "3152c44bdc4f51b699588b9322648e56130a6d3fd25ee5ef8e827b9b47772d8f",
+  "notes": "Menu Terbaru kini hanya menampilkan file yang jelas (file acak/cache WhatsApp dan sejenisnya disembunyikan). Menu Salin ke Download diganti Salin Langsung Ke Tujuan: pilih folder tujuan sendiri lalu tekan Salin Disini di bawah. Unduhan pembaruan kini hemat data sekitar 5,4 MB. Catatan: bila versi terpasang 1.4.9 atau lebih lama, pasang APK 1.4.11 manual sekali dari repo. / Recent now shows only clear files (random/cache files from WhatsApp and similar are hidden). Copy to Download is replaced by Copy Directly to Destination: pick the destination folder yourself, then tap Copy Here below. Update downloads are now data-saving at about 5.4 MB. Note: if the installed version is 1.4.9 or older, install the 1.4.11 APK manually once from the repo."
 }
