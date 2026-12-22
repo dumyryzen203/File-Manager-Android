@@ -1,6 +1,6 @@
 {
-  "versionCode": 20,
-  "versionName": "1.4.8",
+  "versionCode": 21,
+  "versionName": "1.4.9",
   "apkParts": [
     "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.000",
     "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.001",
@@ -11,6 +11,6 @@
     "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.006",
     "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.007"
   ],
-  "sha256": "cf9355bacb1570677ff1c2439350020a13f81b5365ed8f53a6dccb7a8edfb763",
-  "notes": "Alamat pembaruan pindah ke repo File-Manager-Android; source code kini terbuka (Apache-2.0). Pasang manual sekali ini, pembaruan berikutnya lewat Periksa pembaruan. / Update address moved to the File-Manager-Android repo; source code is now open (Apache-2.0). Install manually this once, future updates via Check for updates."
+  "sha256": "c6c00071fd480c5bf24bcd179e3034ebdf15756ddabb3a7bd37531ebbf485a8f",
+  "notes": "Tekan lama file langsung masuk mode pilih (menu Pilih banyak file dihapus); Pilih semua dengan centang di atas; Salin/Potong/Bagikan/Hapus/Lainnya/Batal jadi ikon tanpa tulisan di bawah. / Long-press a file to select it directly (the Select multiple files menu is gone); Select all with a checkbox on top; Copy/Cut/Share/Delete/More/Cancel are now icon-only at the bottom."
 }
