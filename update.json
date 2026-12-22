@@ -1,0 +1,16 @@
+{
+  "versionCode": 20,
+  "versionName": "1.4.8",
+  "apkParts": [
+    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.000",
+    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.001",
+    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.002",
+    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.003",
+    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.004",
+    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.005",
+    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.006",
+    "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.007"
+  ],
+  "sha256": "cf9355bacb1570677ff1c2439350020a13f81b5365ed8f53a6dccb7a8edfb763",
+  "notes": "Alamat pembaruan pindah ke repo File-Manager-Android; source code kini terbuka (Apache-2.0). Pasang manual sekali ini, pembaruan berikutnya lewat Periksa pembaruan. / Update address moved to the File-Manager-Android repo; source code is now open (Apache-2.0). Install manually this once, future updates via Check for updates."
+}
