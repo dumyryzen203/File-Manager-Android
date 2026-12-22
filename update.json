@@ -1,8 +1,8 @@
 {
-  "versionCode": 23,
-  "versionName": "1.4.11",
+  "versionCode": 24,
+  "versionName": "1.4.12",
   "encoding": "gzip+base64",
-  "downloadBytes": 5352700,
+  "downloadBytes": 5352808,
   "apkParts": [
     "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.gz.b64.000",
     "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.gz.b64.001",
@@ -11,6 +11,6 @@
     "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.gz.b64.004",
     "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.gz.b64.005"
   ],
-  "sha256": "3152c44bdc4f51b699588b9322648e56130a6d3fd25ee5ef8e827b9b47772d8f",
-  "notes": "Menu Terbaru kini hanya menampilkan file yang jelas (file acak/cache WhatsApp dan sejenisnya disembunyikan). Menu Salin ke Download diganti Salin Langsung Ke Tujuan: pilih folder tujuan sendiri lalu tekan Salin Disini di bawah. Unduhan pembaruan kini hemat data sekitar 5,4 MB. Catatan: bila versi terpasang 1.4.9 atau lebih lama, pasang APK 1.4.11 manual sekali dari repo. / Recent now shows only clear files (random/cache files from WhatsApp and similar are hidden). Copy to Download is replaced by Copy Directly to Destination: pick the destination folder yourself, then tap Copy Here below. Update downloads are now data-saving at about 5.4 MB. Note: if the installed version is 1.4.9 or older, install the 1.4.11 APK manually once from the repo."
+  "sha256": "179bdeb1c734ddbabf21459c56e906bb3ad1bc3147767fd9f2f1ca8ca3e9e0ee",
+  "notes": "Perbaikan pembaruan gagal bad base-64: bagian unduhan kini dipotong selaras dan aplikasi menggabungkan semua bagian sebelum membukanya. Termasuk semua perbaikan 1.4.11 (Terbaru bersih, Salin Langsung Ke Tujuan). / Fix for the bad base-64 update failure: download parts are now cut aligned and the app joins all parts before decoding. Includes all 1.4.11 improvements (clean Recent, Copy Directly to Destination)."
 }
