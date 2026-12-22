@@ -1,8 +1,8 @@
 {
-  "versionCode": 25,
-  "versionName": "1.4.13",
+  "versionCode": 26,
+  "versionName": "1.4.14",
   "encoding": "gzip+base64",
-  "downloadBytes": 5360544,
+  "downloadBytes": 5379576,
   "apkParts": [
     "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.gz.b64.000",
     "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.gz.b64.001",
@@ -11,6 +11,6 @@
     "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.gz.b64.004",
     "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.gz.b64.005"
   ],
-  "sha256": "bd28532b993958fe29f14dd6c1e528c14fe5ccd6310691434eccde8623fab534",
-  "notes": "Baru: menyalin file besar (50 MB ke atas) ditawari Salin di Background. Proses berjalan di latar belakang dengan notifikasi progres dan tombol Batal, Anda bebas melakukan hal lain. Hasil ditulis ke file sementara dulu agar tidak ada file setengah jadi bila dibatalkan/gagal. / New: copying large files (50 MB and up) offers Copy in Background. It runs in the background with a progress notification and a Cancel button while you do other things. Results are written to a temporary file first so no half-finished file remains if cancelled or failed."
+  "sha256": "2ff9fea4aeaac73ffd77d1b86b73498e79310641338d49653994702b0fb783cd",
+  "notes": "Versi peralihan pembaruan delta: unduhan kali ini masih utuh sekitar 5,4 MB, mulai versi berikutnya pembaruan hanya mengunduh patch delta bagian yang berubah (teruji sekitar 857 KB untuk perubahan kecil, hemat sekitar 84%). Patch diverifikasi SHA-256 dan tanda tangan sebelum dipasang; bila patch gagal, aplikasi menawarkan unduhan utuh. Aplikasi terpasang menjadi sekitar 10 MB. / Delta-update transition version: this download is still the full about 5.4 MB; from the next version on, updates download only a delta patch of the changed parts (tested at about 857 KB for a small change, about 84% saving). Patches are verified by SHA-256 and signature before install; if a patch fails, the app offers the full download. Installed size becomes about 10 MB."
 }
