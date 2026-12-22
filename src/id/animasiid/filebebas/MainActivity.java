@@ -161,6 +161,9 @@ public class MainActivity extends Activity {
     private final Map<String, Entry> selectedEntries = new LinkedHashMap<>();
     private View selectionBar;
     private View selectionBottomBar;
+    private View copyDestBar;
+    private TextView copyDestLabel;
+    private boolean copyDirectMode;
     private TextView selectionInfo;
     private TextView selectAllCheck;
     // Clipboard banyak file
@@ -750,6 +753,10 @@ public class MainActivity extends Activity {
         selectionBottomBar = buildSelectionBottomBar();
         selectionBottomBar.setVisibility(View.GONE);
         root.addView(selectionBottomBar);
+
+        copyDestBar = buildCopyDestBar();
+        copyDestBar.setVisibility(View.GONE);
+        root.addView(copyDestBar);
 
         setContentView(root);
     }
@@ -1501,6 +1508,7 @@ public class MainActivity extends Activity {
         if (selectionBar != null) selectionBar.setVisibility(View.VISIBLE);
         if (selectionBottomBar != null) selectionBottomBar.setVisibility(View.VISIBLE);
         if (fabButton != null) fabButton.setVisibility(View.GONE);
+        updateCopyDestBar();
         updateSelectionInfo();
         notifyAdapters();
         toast(T("Mode pilih: ketuk file lain untuk menambah, atau Pilih semua."));
@@ -1514,6 +1522,7 @@ public class MainActivity extends Activity {
         if (fabButton != null && !homeVisible && !settingsVisible) {
             fabButton.setVisibility(View.VISIBLE);
         }
+        updateCopyDestBar();
         notifyAdapters();
     }
 
@@ -1846,7 +1855,7 @@ public class MainActivity extends Activity {
         options.add(T("Salin"));
         options.add(T("Potong (pindah)"));
         options.add(T("Ganti nama"));
-        options.add(T("Salin ke Download"));
+        options.add(T("Salin Langsung Ke Tujuan"));
         options.add(T("Pindahkan ke Folder aman"));
         options.add(T("Info"));
         if (e.path != null) {
@@ -1871,7 +1880,7 @@ public class MainActivity extends Activity {
                         case "Salin": setClipboard(e, false); break;
                         case "Potong (pindah)": setClipboard(e, true); break;
                         case "Ganti nama": renameDialog(e); break;
-                        case "Salin ke Download": copyToDownload(e); break;
+                        case "Salin Langsung Ke Tujuan": copyDirectToDestination(e); break;
                         case "Pindahkan ke Folder aman": moveEntryToSafe(e); break;
                         case "Info": showInfo(e); break;
                         case "Tambah ke Favorit": setFavorite(e.path, true); break;
@@ -1883,6 +1892,10 @@ public class MainActivity extends Activity {
     }
 
     private void setClipboard(Entry e, boolean cut) {
+        setClipboard(e, cut, false);
+    }
+
+    private void setClipboard(Entry e, boolean cut, boolean quiet) {
         clipPaths.clear();
         clipNames.clear();
         clipDirs.clear();
@@ -1899,8 +1912,10 @@ public class MainActivity extends Activity {
         clipSafUri = mode == MODE_SAF ? e.uri : null;
         clipSafTreeUri = mode == MODE_SAF ? safTreeUri : null;
         updateStatus();
-        toast((cut ? T("Dipotong: ") : T("Disalin: ")) + e.name
-                + T(". Pindah ke folder tujuan lalu tekan tombol + > Tempel."));
+        if (!quiet) {
+            toast((cut ? T("Dipotong: ") : T("Disalin: ")) + e.name
+                    + T(". Pindah ke folder tujuan lalu tekan tombol + > Tempel."));
+        }
     }
 
     private String uniqueName(String name) {
@@ -2070,6 +2085,8 @@ public class MainActivity extends Activity {
         clipName = null;
         clipCut = false;
         clipMode = -1;
+        copyDirectMode = false;
+        runOnUiThread(this::updateCopyDestBar);
     }
 
     private void inputDialog(String title, String hint, String prefill,
@@ -2240,30 +2257,81 @@ public class MainActivity extends Activity {
                 .show();
     }
 
-    private void copyToDownload(Entry e) {
-        final File download = new File(SDCARD + T("/Download"));
-        runOp(T("Disalin ke Download/") + e.name, () -> {
-            if (!download.exists()) download.mkdirs();
-            File dest = new File(download, e.name);
-            int i = 1;
-            String base = e.name;
-            String ext = T("");
-            int dot = e.name.lastIndexOf('.');
-            if (dot > 0 && !e.isDir) {
-                base = e.name.substring(0, dot);
-                ext = e.name.substring(dot);
-            }
-            while (dest.exists()) {
-                dest = new File(download, base + T(" (") + i++ + T(")") + ext);
-            }
-            if (mode == MODE_SAF) {
-                return copySafToFile(safTreeUri, e.uri, e.isDir, dest);
-            }
-            if (isPrivilegedMode()) {
-                return privCopy(e.path, dest.getAbsolutePath());
-            }
-            return copyRecFile(new File(e.path), dest);
+    /** "Salin Langsung Ke Tujuan": file dimasukkan ke clipboard salin,
+     *  pengguna dikembalikan ke halaman utama untuk memilih folder
+     *  tujuan sendiri, lalu menekan tombol "Salin Disini" di bawah. */
+    private void copyDirectToDestination(Entry e) {
+        setClipboard(e, false, true);
+        copyDirectMode = true;
+        showHome();
+        updateCopyDestBar();
+        toast(T("Pilih folder tujuan, lalu tekan Salin Disini di bawah."));
+    }
+
+    /** Bilah bawah selama memilih tujuan salin: nama file, tombol
+     *  besar "Salin Disini", dan Batal. */
+    private View buildCopyDestBar() {
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setBackgroundColor(cSelBg());
+        bar.setPadding(dp(12), dp(8), dp(12), dp(10));
+        copyDestLabel = new TextView(this);
+        copyDestLabel.setTextSize(13);
+        copyDestLabel.setTextColor(isDarkTheme() ? 0xFF7FE3B8 : 0xFF0B5C3F);
+        copyDestLabel.setSingleLine(true);
+        copyDestLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        bar.addView(copyDestLabel, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        Button cancel = makeButton(T("Batal"), v -> {
+            copyDirectMode = false;
+            clearClipboard();
+            updateCopyDestBar();
+            toast(T("Penyalinan dibatalkan."));
         });
+        bar.addView(cancel);
+        Button here = new Button(this);
+        here.setText(T("Salin Disini"));
+        here.setAllCaps(false);
+        here.setTextSize(16);
+        here.setTextColor(Color.WHITE);
+        GradientDrawable hereBg = new GradientDrawable();
+        hereBg.setColor(0xFF0B8A5F);
+        hereBg.setCornerRadius(dp(12));
+        here.setBackground(hereBg);
+        here.setPadding(dp(22), dp(12), dp(22), dp(12));
+        here.setOnClickListener(v -> copyHere());
+        LinearLayout.LayoutParams hereLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hereLp.setMargins(dp(8), 0, 0, 0);
+        bar.addView(here, hereLp);
+        return bar;
+    }
+
+    private void updateCopyDestBar() {
+        if (copyDestBar == null) return;
+        boolean show = copyDirectMode && clipName != null
+                && !settingsVisible && !selectionMode;
+        copyDestBar.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show && copyDestLabel != null) {
+            copyDestLabel.setText(T("Menyalin: ") + clipName);
+        }
+    }
+
+    private void copyHere() {
+        if (clipName == null) {
+            copyDirectMode = false;
+            updateCopyDestBar();
+            return;
+        }
+        if (homeVisible || virtualTitle != null) {
+            toast(T("Buka folder tujuan dulu, lalu tekan Salin Disini."));
+            return;
+        }
+        // Keberhasilan mengosongkan clipboard (clearClipboard) dan
+        // bilah ini ikut hilang; kegagalan membiarkannya agar bisa
+        // dicoba di folder lain.
+        pasteClipboard();
     }
 
     private void showInfo(Entry e) {
@@ -3306,6 +3374,7 @@ public class MainActivity extends Activity {
         if (listFrameView != null) listFrameView.setVisibility(View.VISIBLE);
         applyViewMode();
         if (bottomView != null) bottomView.setVisibility(View.VISIBLE);
+        updateCopyDestBar();
     }
 
     private TextView homeText(String text, float size, int color, boolean bold) {
@@ -3340,6 +3409,7 @@ public class MainActivity extends Activity {
         if (gridView != null) gridView.setVisibility(View.GONE);
         if (bottomView != null) bottomView.setVisibility(View.GONE);
         homeScroll.setVisibility(View.VISIBLE);
+        updateCopyDestBar();
         homeContent.removeAllViews();
 
         List<StorageInfo> storages = mountedStorages();
@@ -3595,6 +3665,31 @@ public class MainActivity extends Activity {
         loadVirtualList(T("Terbaru"), MediaStore.Files.getContentUri(T("external")), null, null);
     }
 
+    /** Menu Terbaru hanya menampilkan file yang jelas: punya ekstensi
+     *  yang dikenal dan tidak berada di folder cache/tersembunyi
+     *  aplikasi (mis. file acak WhatsApp dan sejenisnya). Foto/video
+     *  WhatsApp yang namanya jelas tetap tampil. */
+    static boolean isClearRecentFile(String path, String name, long size) {
+        if (path == null || name == null || size <= 0) return false;
+        if (name.startsWith(".")) return false;
+        String p = path.toLowerCase(Locale.ROOT);
+        String[] hiddenParts = {"/android/data/", "/android/obb/",
+                "/.thumbnails/", "/cache/", "/.cache/", "/.shared/",
+                ".statuses", "/whatsapp/.", "/.trash", "/.trashed"};
+        for (String part : hiddenParts) if (p.contains(part)) return false;
+        int dot = name.lastIndexOf('.');
+        if (dot <= 0 || dot == name.length() - 1) return false;
+        String ext = name.substring(dot + 1).toLowerCase(Locale.ROOT);
+        String[] clearExts = {"jpg", "jpeg", "png", "gif", "webp", "bmp", "heic",
+                "mp4", "mkv", "mov", "avi", "webm", "3gp",
+                "mp3", "wav", "ogg", "m4a", "flac", "aac", "opus",
+                "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
+                "txt", "md", "csv", "epub", "mobi",
+                "zip", "rar", "7z", "tar", "gz", "apk", "dat"};
+        for (String clear : clearExts) if (ext.equals(clear)) return true;
+        return false;
+    }
+
     private void searchAllFiles(String query) {
         loadVirtualList(T("Hasil cari: ") + query,
                 MediaStore.Files.getContentUri(T("external")),
@@ -3635,8 +3730,12 @@ public class MainActivity extends Activity {
             try (Cursor cursor = getContentResolver().query(uri, projection,
                     selection, args,
                     MediaStore.Files.FileColumns.DATE_MODIFIED + T(" DESC"))) {
+                boolean recentOnly = title.equals(T("Terbaru"));
+                int scanned = 0;
                 if (cursor != null) {
-                    while (cursor.moveToNext() && result.size() < 500) {
+                    while (cursor.moveToNext() && result.size() < 500
+                            && scanned < 5000) {
+                        scanned++;
                         String path = cursor.getString(0);
                         String displayName = cursor.getString(1);
                         if ((path == null || path.isEmpty())
@@ -3651,6 +3750,12 @@ public class MainActivity extends Activity {
                         }
                         if (path == null || path.isEmpty()) continue;
                         if (new File(path).isDirectory()) continue;
+                        if (recentOnly && !isClearRecentFile(path,
+                                displayName != null ? displayName
+                                        : new File(path).getName(),
+                                cursor.getLong(2))) {
+                            continue;
+                        }
                         Entry e = new Entry();
                         e.path = path;
                         e.name = cursor.getString(1);
@@ -3787,8 +3892,8 @@ public class MainActivity extends Activity {
                 + T("tetapi isi di dalamnya tanggung jawab Anda.\n\n")
                 + T("Fitur: buat folder/file, edit file teks, ganti nama, hapus, ")
                 + T("salin/potong/tempel (termasuk dari folder terbatas ke folder umum ")
-                + T("dan sebaliknya), salin ke Download, cari nama di folder, buka file ")
-                + T("dengan aplikasi lain. Tekan lama file/folder untuk menu lengkap.");
+                + T("dan sebaliknya), salin langsung ke tujuan, cari nama di folder, buka file ")
+                + T("dengan aplikasi lain. Tekan lama file/folder untuk memilih; ikon tiga titik ") + T("di bawah membuka menu lengkap satu file.");
         TextView tv = new TextView(this);
         tv.setText(text);
         tv.setTextSize(14);
@@ -3861,6 +3966,7 @@ public class MainActivity extends Activity {
         if (gridView != null) gridView.setVisibility(View.GONE);
         if (bottomView != null) bottomView.setVisibility(View.GONE);
         if (homeScroll != null) homeScroll.setVisibility(View.GONE);
+        updateCopyDestBar();
         settingsScroll.setVisibility(View.VISIBLE);
         settingsScroll.scrollTo(0, 0);
     }

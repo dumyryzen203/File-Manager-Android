@@ -1,85 +1,101 @@
-# FileBebas — File Manager Android Tanpa Root / No-Root Android File Manager
+# FileBebas — File Manager Android 14 Tanpa Root
 
-**File Manager Free No Ads.** Aplikasi file manager dwibahasa (Bahasa Indonesia /
-English) untuk Android 8.0+ (dioptimalkan Android 14), termasuk membaca dan
-menulis folder terbatas `Android/data` dan `Android/obb` **tanpa root dan
-tanpa komputer**, lewat klien ADB bawaan (pairing Wireless Debugging sekali).
+Aplikasi file manager berbahasa Indonesia untuk membaca dan menulis file/folder,
+termasuk folder yang dibatasi Android 14 (`Android/data` dan `Android/obb`),
+**tanpa root dan tanpa komputer**.
 
-*A bilingual (Indonesian / English) file manager for Android 8.0+ (optimized
-for Android 14), including read/write access to the restricted `Android/data`
-and `Android/obb` folders **without root and without a computer**, via a
-built-in ADB client (one-time Wireless Debugging pairing).*
+## File yang diinstall
 
-## Fitur / Features
+Install **`FileBebas.apk`** (Android 8.0 ke atas, dioptimalkan untuk Android 14).
+Saat install, Android mungkin menampilkan peringatan aplikasi dari luar Play Store —
+pilih "Tetap install / Install anyway". Itu normal untuk APK buatan sendiri.
 
-- Jelajah folder tampilan daftar/grid, thumbnail gambar/video & ikon APK asli
-  *(list/grid browsing, real image/video thumbnails & APK icons)*
-- Buat folder/file, edit teks, ganti nama, hapus, salin/potong/tempel,
-  bagikan, pilih banyak file *(create, edit text, rename, delete,
-  copy/cut/paste, share, multi-select)*
-- Mode ADB Langsung untuk `Android/data` & `Android/obb` tanpa Shizuku
-  *(built-in ADB mode for restricted folders, no Shizuku needed)*
-- Pengaturan: analisis penyimpanan, folder aman PIN, sampah dengan pulihkan,
-  tema terang/gelap, Bahasa Indonesia/English *(settings: storage analysis,
-  PIN-protected safe folder, trash with restore, light/dark theme, ID/EN)*
-- Pembaruan dalam aplikasi dari repo ini (Periksa pembaruan), diverifikasi
-  SHA-256 + tanda tangan sebelum dipasang *(in-app updates from this repo,
-  SHA-256 + signature verified before install)*
+## Mode akses
 
-## Batasan / Limitations
+### 1. Mode Biasa — folder umum
+Tekan tombol **Akses Semua File** sekali, aktifkan
+"Izinkan akses untuk mengelola semua file", lalu kembali.
+Semua folder umum (Download, DCIM, Documents, WhatsApp, dll) bisa
+dibaca, ditulis, dibuat folder/file, diganti nama, dihapus, disalin/dipindah.
 
-- `/data/data` milik aplikasi lain tetap tidak bisa dibuka tanpa root — itu
-  aturan Android. *(Other apps' private `/data/data` stays inaccessible
-  without root — an Android rule.)*
-- Pairing Wireless Debugging sekali adalah persetujuan pemilik HP yang wajib
-  menurut Android; tidak ada aplikasi yang bisa melewatinya. *(The one-time
-  Wireless Debugging pairing is Android's required owner consent; no app can
-  bypass it.)*
+### 2. Mode Izin Folder (SAF)
+Tekan **Izin Folder**, pilih folder lewat pemilih sistem, tekan Izinkan.
+Izinnya diingat permanen (tetap berlaku setelah aplikasi ditutup / HP direstart).
+Catatan: Android 14 menolak memilih `Android/data` dan `Android/obb`
+di pemilih folder ini — untuk folder itu gunakan mode Shizuku.
 
-## Membangun / Building
+### 3. Mode ADB Langsung — folder terbatas, tanpa root, TANPA Shizuku
+Ini mode untuk `Android/data` dan `Android/obb`. Sejak Android 11, aplikasi
+biasa dilarang masuk ke folder milik aplikasi lain di sana, bahkan dengan izin
+"Akses semua file". FileBebas membawa klien ADB sendiri (libadb-android), jadi
+**tidak perlu install Shizuku dan tidak perlu komputer**.
 
-Butuh JDK 17 + Android SDK platform 34 & build-tools 35. Tanpa Gradle:
+Yang tetap wajib (aturan Android, tidak bisa di-bypass aplikasi mana pun):
+Wi-Fi menyala, Wireless Debugging dinyalakan, dan kode pairing 6 digit
+dimasukkan sekali sebagai persetujuan pemilik HP.
 
-*Requires JDK 17 + Android SDK platform 34 & build-tools 35. No Gradle:*
+Langkahnya:
+1. Aktifkan Opsi Pengembang: Pengaturan > Tentang ponsel > ketuk
+   "Nomor bentukan / Build number" 7 kali.
+2. Di FileBebas tekan **ADB Langsung** > **Pairing lewat notifikasi**.
+   Pengaturan terbuka dan notifikasi FileBebas muncul.
+3. Nyalakan **Wireless debugging**, ketuk
+   "Pasangkan perangkat dengan kode pemasangan". Muncul kode 6 digit.
+4. **Jangan tutup dialog kode itu.** Tarik panel notifikasi ke bawah,
+   ketuk "Masukkan kode" pada notifikasi FileBebas, ketik kodenya, kirim.
+5. Tunggu notifikasi "Pairing berhasil", ketuk untuk kembali ke FileBebas.
 
-```sh
-KS_PASS='kata-sandi-keystore-anda' ./build.sh
-```
+Pairing hanya sekali; kunci FileBebas diingat HP. Setelah HP direstart,
+cukup nyalakan lagi Wireless Debugging lalu **ADB Langsung > Hubungkan**
+(tanpa kode lagi). Ada juga pairing manual (port + kode, layar belah)
+dan hubungkan manual (port) bila pencarian otomatis gagal.
 
-Bila `filebebas.keystore` belum ada, build.sh membuatnya dengan kata sandi
-`KS_PASS`. Keystore resmi FileBebas **tidak** disertakan di repo ini, jadi APK
-hasil build Anda ditandatangani kunci Anda sendiri dan tidak bisa dipasang
-menimpa versi resmi (dan sebaliknya).
+### 4. Mode Shizuku — alternatif bila sudah punya
+Langkah menyalakan (sekali, tanpa komputer):
 
-*If `filebebas.keystore` does not exist, build.sh creates one with the
-`KS_PASS` password. The official FileBebas keystore is **not** included in
-this repo, so your build is signed with your own key and cannot be installed
-over the official version (or vice versa).*
+1. Install aplikasi **Shizuku** dari Play Store.
+2. Aktifkan Opsi Pengembang: Pengaturan > Tentang ponsel > ketuk
+   "Nomor bentukan / Build number" 7 kali.
+3. Pengaturan > Sistem > Opsi pengembang > nyalakan
+   **Debugging nirkabel / Wireless debugging**.
+4. Buka Shizuku > "Mulai lewat Wireless debugging" > "Pairing / Pasangkan".
+   Muncul notifikasi untuk memasukkan kode.
+5. Di Pengaturan > Wireless debugging > "Pasangkan perangkat dengan kode
+   pemasangan", lihat kode 6 digit, masukkan ke notifikasi Shizuku.
+6. Kembali ke Shizuku, tekan **Mulai / Start** sampai statusnya berjalan.
+7. Kembali ke FileBebas, tekan tombol **Shizuku (tanpa root)** atau
+   **Android/data**, lalu pilih **Izinkan**.
 
-## Lisensi / License
+Setelah HP direstart, Wireless Debugging/Shizuku perlu dinyalakan lagi;
+pairing tidak perlu diulang. Itu aturan Android untuk mode tanpa root.
 
-Copyright 2026 AnimasiID.
+## Batasan yang jujur
 
-Dilisensikan di bawah **Apache License 2.0** — lihat berkas `LICENSE`.
-Anda bebas memakai, mengubah, mengembangkan, dan menyebarkan aplikasi ini
-sesuai syarat lisensi tersebut, termasuk mencantumkan pemberitahuan hak
-cipta dan lisensi. Nama "FileBebas" dan "AnimasiID" adalah merek pemiliknya
-dan tidak dilisensikan.
+- **`/data/data` milik aplikasi lain tetap tidak bisa dibuka tanpa root.**
+  Itu data privat internal yang dikunci Android; tidak ada aplikasi yang bisa
+  membukanya tanpa root. Yang bisa dibuka tanpa root adalah folder terbatas
+  di penyimpanan bersama: `Android/data` dan `Android/obb` (lewat Shizuku).
+- Hati-hati menghapus isi `Android/data` aplikasi lain: data game/aplikasi
+  bisa hilang. FileBebas memblokir penghapusan folder akarnya, tetapi isi
+  di dalamnya tanggung jawab Anda.
+- Membuka file dari folder terbatas dengan aplikasi lain: FileBebas menyalinnya
+  dulu ke `Download/FileBebas`, karena aplikasi lain tidak diizinkan Android
+  membaca langsung dari sana.
 
-*Licensed under the **Apache License 2.0** — see the `LICENSE` file. You may
-use, modify, develop, and distribute this app under that license, including
-keeping the copyright and license notices. The names "FileBebas" and
-"AnimasiID" are trademarks of their owner and are not licensed.*
+## Fitur
 
-### Penafian / Disclaimer
+- Jelajah folder, cari nama di folder, urut folder dulu
+- Buat folder & file (dengan isi), edit file teks langsung (maks. 512 KB)
+- Ganti nama, hapus (termasuk folder beserta isinya, dengan konfirmasi)
+- Salin / potong / tempel, termasuk dari folder terbatas ke folder umum
+  dan sebaliknya
+- Salin Langsung Ke Tujuan (pilih folder tujuan, lalu tombol Salin Disini di bawah), info file, buka file dengan aplikasi lain
+- Tekan lama file/folder langsung mode pilih; ikon tiga titik di bawah membuka menu lengkap satu file
+- Menu Terbaru hanya menampilkan file yang jelas (ekstensi dikenal, bukan cache/tersembunyi aplikasi)
 
-Aplikasi ini disediakan **"SEBAGAIMANA ADANYA" ("AS IS"), TANPA GARANSI APA
-PUN**, baik tersurat maupun tersirat. Pemilik dan kontributor **tidak
-bertanggung jawab** atas kerusakan, kehilangan data, atau kerugian apa pun
-yang timbul dari penggunaan aplikasi ini, termasuk akibat error/bug.
-Gunakan dengan risiko Anda sendiri dan selalu cadangkan data penting.
+## Membangun ulang dari sumber
 
-*This app is provided **"AS IS", WITHOUT WARRANTY OF ANY KIND**, express or
-implied. The owner and contributors are **not liable** for any damage, data
-loss, or other liability arising from its use, including from errors/bugs.
-Use at your own risk and always back up important data.*
+`./build.sh` — butuh JDK 17 dan Android SDK platform 34 + build-tools 35 (d8 di build-tools 34 crash pada kelas libadb-android)
+(atur `JAVA_HOME` / `ANDROID_HOME` bila lokasinya beda). Tanpa Gradle.
+`filebebas.keystore` adalah kunci tanda tangan APK ini; simpan baik-baik agar
+versi berikutnya bisa diinstall menimpa versi lama.

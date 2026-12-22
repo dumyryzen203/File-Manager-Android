@@ -152,7 +152,6 @@ final class Lang {
         put("Dipindah ke Folder aman: ", "Moved to Safe folder: ");
         put("Dipotong: ", "Cut: ");
         put("Dipulihkan: ", "Restored: ");
-        put("Disalin ke Download/", "Copied to Download/");
         put("Disalin: ", "Copied: ");
         put("Ditambahkan ke Favorit.", "Added to Favorites.");
         put("Ditempel: ", "Pasted: ");
@@ -371,7 +370,12 @@ final class Lang {
         put("Salin", "Copy");
         put("Salin & buka", "Copy & open");
         put("Salin dulu ke Download, lalu bagikan dari sana.", "Copy it to Download first, then share it from there.");
-        put("Salin ke Download", "Copy to Download");
+        put("Salin Langsung Ke Tujuan", "Copy Directly to Destination");
+        put("Salin Disini", "Copy Here");
+        put("Menyalin: ", "Copying: ");
+        put("Pilih folder tujuan, lalu tekan Salin Disini di bawah.", "Choose a destination folder, then tap Copy Here below.");
+        put("Buka folder tujuan dulu, lalu tekan Salin Disini.", "Open a destination folder first, then tap Copy Here.");
+        put("Penyalinan dibatalkan.", "Copy cancelled.");
         put("Sambungkan Wi-Fi dulu, lalu ulangi.", "Connect to Wi-Fi first, then try again.");
         put("Sampah", "Trash");
         put("Sampah dikosongkan.", "Trash emptied.");
@@ -454,13 +458,14 @@ final class Lang {
         put("dan dialog kode masih terbuka saat memasukkan kode.", "and the code dialog is still open while you enter the code.");
         put("dan masukkan kodenya di notifikasi ini, tanpa menutup dialog.", "and enter the code in this notification, without closing the dialog.");
         put("dan memasukkan kode pairing.\n\n", "and enter the pairing code.\n\n");
-        put("dan sebaliknya), salin ke Download, cari nama di folder, buka file ", "and vice versa), copy to Download, search names in a folder, open files ");
+        put("dan sebaliknya), salin langsung ke tujuan, cari nama di folder, buka file ", "and vice versa), copy directly to a destination, search names in a folder, open files ");
         put("dan tidak bisa dikembalikan (tidak masuk Sampah).", "and cannot be restored (it does not go to Trash).");
         put("dan tidak bisa dikembalikan.", "and cannot be restored.");
         put("dan tidak bisa dipulihkan.", "and cannot be restored.");
         put("dari Download di atas.", "from Download above.");
         put("dari folder ini. FileBebas akan menyalinnya ke ", "from this folder. FileBebas will copy it to ");
-        put("dengan aplikasi lain. Tekan lama file/folder untuk menu lengkap.", "with other apps. Long-press a file/folder for the full menu.");
+        put("dengan aplikasi lain. Tekan lama file/folder untuk memilih; ikon tiga titik ", "with other apps. Long-press a file/folder to select it; the three-dot icon ");
+        put("di bawah membuka menu lengkap satu file.", "at the bottom opens the full single-file menu.");
         put("dengan izin \"Akses semua file\". Jalan resmi tanpa root adalah ", "with \"all-files access\" permission. The official non-root way is ");
         put("di alamat IP pada dialog) dan kode 6 digitnya.", "in the IP address in the dialog) and the 6-digit code.");
         put("di notifikasi FileBebas. Jangan tutup dialog kodenya.", "in the FileBebas notification. Do not close the code dialog.");
