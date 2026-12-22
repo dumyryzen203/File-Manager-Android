@@ -425,6 +425,7 @@ final class Lang {
         put("Total/terpakai/bebas adalah angka penyimpanan sebenarnya.", "Total/used/free are the real storage figures.");
         put("Tutup", "Close");
         put("Ubah PIN Folder aman", "Change Safe Folder PIN");
+        put("\nUkuran unduhan: ", "\nDownload size: ");
         put("Ukuran", "Size");
         put("Ulangi PIN", "Repeat PIN");
         put("Unduh & perbarui", "Download & update");

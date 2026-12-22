@@ -2935,18 +2935,24 @@ public class MainActivity extends Activity {
                 }
                 String sha256 = obj.optString(T("sha256"), T(""));
                 String notes = obj.optString(T("notes"), T(""));
+                String encoding = obj.optString(T("encoding"), T(""));
+                long downloadBytes = obj.optLong(T("downloadBytes"), 0);
                 runOnUiThread(() -> {
                     if (remoteCode > currentVersionCode() && (!apkUrl.isEmpty() || !apkParts.isEmpty())) {
                         new AlertDialog.Builder(this)
                                 .setTitle(T("Pembaruan tersedia: ") + remoteName)
                                 .setMessage(T("Versi terpasang: ") + currentVersionName()
                                         + T("\nVersi baru: ") + remoteName
+                                        + (downloadBytes > 0
+                                                ? T("\nUkuran unduhan: ")
+                                                        + formatSize(downloadBytes)
+                                                : T(""))
                                         + (notes.isEmpty() ? T("") : T("\n\n") + notes)
                                         + T("\n\nFileBebas akan mengunduh dan ")
                                         + T("memverifikasinya. Anda tinggal mengetuk ")
                                         + T("Install. Data dan pairing ADB tetap utuh."))
                                 .setPositiveButton(T("Unduh & perbarui"),
-                                        (d, w) -> downloadUpdate(apkUrl, apkParts, sha256, remoteName))
+                                        (d, w) -> downloadUpdate(apkUrl, apkParts, sha256, remoteName, encoding))
                                 .setNegativeButton(T("Nanti"), null)
                                 .show();
                     } else if (manual) {
@@ -3011,7 +3017,8 @@ public class MainActivity extends Activity {
     }
 
     private void downloadUpdate(String apkUrl, java.util.List<String> apkParts,
-                                String expectedSha256, String remoteName) {
+                                String expectedSha256, String remoteName,
+                                String encoding) {
         java.util.List<String> urls = new ArrayList<>();
         if (apkParts != null && !apkParts.isEmpty()) urls.addAll(apkParts);
         else urls.add(apkUrl);
@@ -3028,11 +3035,18 @@ public class MainActivity extends Activity {
         progress.setCancelable(false);
         progress.show();
         new Thread(() -> {
+            File temp = new File(getCacheDir(), T("FileBebas-update.download"));
             try {
                 File dest = new File(getCacheDir(), T("FileBebas-update.apk"));
                 MessageDigest digest = MessageDigest.getInstance(T("SHA-256"));
-                long doneTotal = 0;
-                try (OutputStream out = new FileOutputStream(dest)) {
+                // Format hemat data: APK dikompres gzip dulu, lalu dipecah
+                // sebagai teks Base64 (.apk.gz.b64.NNN). Format lama
+                // (.apk.b64.NNN) tetap didukung.
+                boolean gzipped = encoding != null
+                        && encoding.toLowerCase(Locale.ROOT).contains(T("gzip"));
+                for (String u : urls) if (u.contains(T(".gz"))) gzipped = true;
+                // Tahap 1: unduh semua bagian, gabung jadi satu file sementara.
+                try (OutputStream out = new FileOutputStream(temp)) {
                     for (int partIndex = 0; partIndex < urls.size(); partIndex++) {
                         String partUrl = urls.get(partIndex);
                         HttpURLConnection conn =
@@ -3051,8 +3065,6 @@ public class MainActivity extends Activity {
                             int n;
                             while ((n = in.read(buf)) > 0) {
                                 out.write(buf, 0, n);
-                                digest.update(buf, 0, n);
-                                doneTotal += n;
                             }
                             in.close();
                         } finally {
@@ -3060,6 +3072,20 @@ public class MainActivity extends Activity {
                         }
                         final int pct = (int) ((partIndex + 1) * 100 / urls.size());
                         runOnUiThread(() -> progress.setProgress(pct));
+                    }
+                }
+                // Tahap 2: buka kompresinya (bila gzip) sambil menghitung
+                // SHA-256 APK hasil akhir.
+                try (InputStream in = gzipped
+                                ? new java.util.zip.GZIPInputStream(
+                                        new FileInputStream(temp))
+                                : new FileInputStream(temp);
+                     OutputStream out = new FileOutputStream(dest)) {
+                    byte[] buf = new byte[64 * 1024];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        out.write(buf, 0, n);
+                        digest.update(buf, 0, n);
                     }
                 }
                 String actualSha = bytesToHex(digest.digest());
@@ -3080,6 +3106,9 @@ public class MainActivity extends Activity {
                     progress.dismiss();
                     toast(T("Pembaruan gagal: ") + e.getMessage());
                 });
+            } finally {
+                //noinspection ResultOfMethodCallIgnored
+                temp.delete();
             }
         }).start();
     }
