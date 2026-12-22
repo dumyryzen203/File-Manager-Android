@@ -372,6 +372,15 @@ final class Lang {
         put("Salin dulu ke Download, lalu bagikan dari sana.", "Copy it to Download first, then share it from there.");
         put("Salin Langsung Ke Tujuan", "Copy Directly to Destination");
         put("Salin di Background?", "Copy in Background?");
+        put(" (patch delta, hanya bagian yang berubah)", " (delta patch, only the changed parts)");
+        put("Patch delta gagal", "Delta patch failed");
+        put("Patch delta tidak bisa dipakai (", "The delta patch could not be used (");
+        put("). Aplikasi dan data Anda tidak berubah. ", "). Your app and data are unchanged. ");
+        put("Unduh versi utuh sebagai cadangan", "Download the full version as a fallback");
+        put("Unduh versi utuh", "Download full version");
+        put("Patch terlalu besar.", "Patch is too large.");
+        put("Patch tidak cocok (SHA-256 berbeda).", "Patch does not match (different SHA-256).");
+        put("Hasil patch tidak cocok (SHA-256 berbeda). ", "Patched result does not match (different SHA-256). ");
         put("Salin di Background", "Copy in Background");
         put("Salin Biasa", "Copy Normally");
         put("File ini besar (", "This file is large (");

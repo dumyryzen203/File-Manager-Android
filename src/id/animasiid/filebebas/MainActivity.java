@@ -3126,22 +3126,60 @@ public class MainActivity extends Activity {
                 String notes = obj.optString(T("notes"), T(""));
                 String encoding = obj.optString(T("encoding"), T(""));
                 long downloadBytes = obj.optLong(T("downloadBytes"), 0);
+                // Patch delta (mulai 1.4.14): hanya untuk versi terpasang
+                // yang persis sama dengan fromVersionCode. Versi lama
+                // mengabaikan field ini dan mengunduh utuh seperti biasa.
+                java.util.List<String> patchParts = new ArrayList<>();
+                long patchBytes = 0;
+                String patchSha256 = T("");
+                JSONObject delta = obj.optJSONObject(T("delta"));
+                if (delta != null
+                        && delta.optInt(T("fromVersionCode"), -1) == currentVersionCode()) {
+                    org.json.JSONArray patchArray = delta.optJSONArray(T("patchParts"));
+                    if (patchArray != null) {
+                        for (int i = 0; i < patchArray.length(); i++) {
+                            patchParts.add(patchArray.optString(i, T("")));
+                        }
+                    }
+                    patchBytes = delta.optLong(T("patchDownloadBytes"), 0);
+                    patchSha256 = delta.optString(T("patchSha256"), T(""));
+                }
+                boolean useDelta = !patchParts.isEmpty() && patchBytes > 0
+                        && patchSha256.length() == 64
+                        && (downloadBytes <= 0 || patchBytes < downloadBytes);
+                long shownBytes = useDelta ? patchBytes : downloadBytes;
+                final java.util.List<String> finalPatchParts = patchParts;
+                final String finalPatchSha256 = patchSha256;
+                final boolean finalUseDelta = useDelta;
                 runOnUiThread(() -> {
                     if (remoteCode > currentVersionCode() && (!apkUrl.isEmpty() || !apkParts.isEmpty())) {
                         new AlertDialog.Builder(this)
                                 .setTitle(T("Pembaruan tersedia: ") + remoteName)
                                 .setMessage(T("Versi terpasang: ") + currentVersionName()
                                         + T("\nVersi baru: ") + remoteName
-                                        + (downloadBytes > 0
+                                        + (shownBytes > 0
                                                 ? T("\nUkuran unduhan: ")
-                                                        + formatSize(downloadBytes)
+                                                        + formatSize(shownBytes)
+                                                        + (finalUseDelta
+                                                                ? T(" (patch delta, hanya bagian yang berubah)")
+                                                                : T(""))
                                                 : T(""))
                                         + (notes.isEmpty() ? T("") : T("\n\n") + notes)
                                         + T("\n\nFileBebas akan mengunduh dan ")
                                         + T("memverifikasinya. Anda tinggal mengetuk ")
                                         + T("Install. Data dan pairing ADB tetap utuh."))
-                                .setPositiveButton(T("Unduh & perbarui"),
-                                        (d, w) -> downloadUpdate(apkUrl, apkParts, sha256, remoteName, encoding))
+                                .setPositiveButton(T("Unduh & perbarui"), (d, w) -> {
+                                    if (finalUseDelta) {
+                                        downloadDeltaUpdate(finalPatchParts, finalPatchSha256,
+                                                sha256, remoteName,
+                                                () -> downloadUpdate(apkUrl, apkParts,
+                                                        sha256, remoteName, encoding),
+                                                downloadBytes);
+                                    } else {
+                                        downloadUpdate(apkUrl, apkParts, sha256,
+                                                remoteName, encoding);
+                                    }
+                                })
                                 .setNegativeButton(T("Nanti"), null)
                                 .show();
                     } else if (manual) {
@@ -3203,6 +3241,123 @@ public class MainActivity extends Activity {
         } finally {
             conn.disconnect();
         }
+    }
+
+    /** Unduh patch delta kecil, susun APK baru dari APK terpasang,
+     *  verifikasi SHA-256 + paket + versi + tanda tangan. Bila patch
+     *  gagal/rusak, tawarkan unduhan utuh sebagai cadangan; aplikasi
+     *  terpasang dan data tidak pernah berubah sebelum verifikasi. */
+    private void downloadDeltaUpdate(java.util.List<String> patchParts,
+                                     String patchSha256, String expectedSha256,
+                                     String remoteName, Runnable fullFallback,
+                                     long fullDownloadBytes) {
+        for (String u : patchParts) {
+            if (!u.startsWith(T("https://"))) {
+                toast(T("Tautan unduhan tidak aman (harus https)."));
+                return;
+            }
+        }
+        ProgressDialog progress = new ProgressDialog(this);
+        progress.setTitle(T("Mengunduh FileBebas ") + remoteName);
+        progress.setMessage(T("Mohon tunggu…"));
+        progress.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
+        progress.setCancelable(false);
+        progress.show();
+        new Thread(() -> {
+            File temp = new File(getCacheDir(), T("FileBebas-patch.download"));
+            try {
+                // Gabung semua bagian patch apa adanya dulu, baru decode
+                // Base64 sekali (pelajaran bug bad base-64 1.4.11).
+                try (OutputStream out = new FileOutputStream(temp)) {
+                    for (int i = 0; i < patchParts.size(); i++) {
+                        HttpURLConnection conn = (HttpURLConnection)
+                                new URL(patchParts.get(i)).openConnection();
+                        conn.setConnectTimeout(15000);
+                        conn.setReadTimeout(30000);
+                        conn.setInstanceFollowRedirects(true);
+                        try (InputStream in = conn.getInputStream()) {
+                            byte[] buf = new byte[64 * 1024];
+                            int n;
+                            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                        } finally {
+                            conn.disconnect();
+                        }
+                        final int pct = (int) ((i + 1) * 100 / patchParts.size());
+                        runOnUiThread(() -> progress.setProgress(pct));
+                    }
+                }
+                byte[] patch;
+                try (InputStream in = new java.util.zip.GZIPInputStream(
+                                new android.util.Base64InputStream(
+                                        new FileInputStream(temp),
+                                        android.util.Base64.DEFAULT));
+                     ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                    byte[] buf = new byte[64 * 1024];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        out.write(buf, 0, n);
+                        if (out.size() > DeltaPatch.MAX_APK_BYTES) {
+                            throw new Exception(T("Patch terlalu besar."));
+                        }
+                    }
+                    patch = out.toByteArray();
+                }
+                String actualPatchSha = bytesToHex(
+                        MessageDigest.getInstance(T("SHA-256")).digest(patch));
+                if (!actualPatchSha.equalsIgnoreCase(patchSha256.trim())) {
+                    throw new Exception(T("Patch tidak cocok (SHA-256 berbeda)."));
+                }
+                String installedPath = getApplicationInfo().sourceDir;
+                byte[] oldApk;
+                try (InputStream in = new FileInputStream(installedPath);
+                     ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                    byte[] buf = new byte[64 * 1024];
+                    int n;
+                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    oldApk = out.toByteArray();
+                }
+                byte[] newApk = DeltaPatch.apply(oldApk, patch);
+                String actualSha = bytesToHex(
+                        MessageDigest.getInstance(T("SHA-256")).digest(newApk));
+                if (expectedSha256 == null || expectedSha256.isEmpty()
+                        || !actualSha.equalsIgnoreCase(expectedSha256.trim())) {
+                    throw new Exception(T("Hasil patch tidak cocok (SHA-256 berbeda). ")
+                            + T("Pembaruan dibatalkan demi keamanan."));
+                }
+                File dest = new File(getCacheDir(), T("FileBebas-update.apk"));
+                try (OutputStream out = new FileOutputStream(dest)) {
+                    out.write(newApk);
+                }
+                verifyUpdateApk(dest);
+                runOnUiThread(() -> {
+                    progress.dismiss();
+                    toast(T("Unduhan terverifikasi. Ketuk Install untuk memperbarui."));
+                    launchView(SimpleProvider.uriFor(dest),
+                            T("application/vnd.android.package-archive"));
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    progress.dismiss();
+                    new AlertDialog.Builder(this)
+                            .setTitle(T("Patch delta gagal"))
+                            .setMessage(T("Patch delta tidak bisa dipakai (")
+                                    + e.getMessage()
+                                    + T("). Aplikasi dan data Anda tidak berubah. ")
+                                    + T("Unduh versi utuh sebagai cadangan")
+                                    + (fullDownloadBytes > 0
+                                            ? T(" (") + formatSize(fullDownloadBytes) + T(")")
+                                            : T(""))
+                                    + T("?"))
+                            .setPositiveButton(T("Unduh versi utuh"),
+                                    (d, w) -> fullFallback.run())
+                            .setNegativeButton(T("Batal"), null)
+                            .show();
+                });
+            } finally {
+                //noinspection ResultOfMethodCallIgnored
+                temp.delete();
+            }
+        }).start();
     }
 
     private void downloadUpdate(String apkUrl, java.util.List<String> apkParts,

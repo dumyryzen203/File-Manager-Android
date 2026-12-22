@@ -97,6 +97,18 @@ pairing tidak perlu diulang. Itu aturan Android untuk mode tanpa root.
 - Tekan lama file/folder langsung mode pilih; ikon tiga titik di bawah membuka menu lengkap satu file
 - Menu Terbaru hanya menampilkan file yang jelas (ekstensi dikenal, bukan cache/tersembunyi aplikasi)
 
+## Pembaruan dalam aplikasi
+
+Periksa pembaruan mengunduh dari repo ini. Mulai 1.4.14 aplikasi
+mendukung **patch delta**: bila versi terpasang persis versi sebelumnya,
+yang diunduh hanya bagian APK yang berubah (biasanya ratusan KB, bukan
+5,4 MB utuh). APK baru disusun di HP dari APK terpasang, lalu diverifikasi
+SHA-256, nama paket, versi, dan tanda tangan sebelum ditawarkan untuk
+dipasang; patch yang gagal/rusak dibatalkan aman dan aplikasi menawarkan
+unduhan utuh sebagai cadangan. Lompat versi tetap memakai unduhan utuh
+gzip. Agar patch kecil, dex disimpan tanpa kompresi sehingga aplikasi
+terpasang sekitar 10 MB.
+
 ## Membangun ulang dari sumber
 
 `./build.sh` — butuh JDK 17 dan Android SDK platform 34 + build-tools 35 (d8 di build-tools 34 crash pada kelas libadb-android)

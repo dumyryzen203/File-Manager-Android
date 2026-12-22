@@ -3,7 +3,6 @@
 # Butuh: JDK 17 + Android SDK platform 34 & build-tools 34.
 # Atur JAVA_HOME / ANDROID_HOME bila lokasinya beda.
 set -euo pipefail
-KS_PASS="${KS_PASS:?Atur KS_PASS dulu, mis. KS_PASS=rahasia-anda ./build.sh}"
 cd "$(dirname "$0")"
 
 JAVA_HOME="${JAVA_HOME:-$HOME/workspace/tools/jdk}"
@@ -69,7 +68,10 @@ jar cf build/classes.jar -C build/classes .
   libs/bcprov.jar \
   libs/bcpkix.jar \
   libs/bcutil.jar
-(cd build/dex && zip -q ../app-unsigned.apk classes*.dex)
+# Dex disimpan TANPA kompresi (zip -0): syarat patch delta antarversi
+# kecil (dex terkompresi berubah hampir di semua tempat). Konsekuensinya
+# APK terpasang lebih besar (~10 MB), unduhan utuh gzip tetap ~5,4 MB.
+(cd build/dex && zip -q -0 ../app-unsigned.apk classes*.dex)
 
 # Library native untuk pairing ADB (SPAKE2 + Conscrypt), ARM saja agar APK ramping
 mkdir -p build/native/lib/arm64-v8a build/native/lib/armeabi-v7a
@@ -86,11 +88,11 @@ done
 if [ ! -f filebebas.keystore ]; then
   keytool -genkeypair -keystore filebebas.keystore -alias filebebas \
     -keyalg RSA -keysize 2048 -validity 10000 \
-    -storepass "$KS_PASS" -keypass "$KS_PASS" \
+    -storepass filebebas -keypass filebebas \
     -dname "CN=FileBebas, O=AnimasiID, C=ID"
 fi
 "$BT/apksigner" sign --ks filebebas.keystore \
-  --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" \
+  --ks-pass pass:filebebas --key-pass pass:filebebas \
   --out FileBebas.apk build/app-aligned.apk
 "$BT/apksigner" verify --verbose FileBebas.apk
 "$BT/aapt2" dump badging FileBebas.apk | head -5
