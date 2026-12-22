@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="id.animasiid.filebebas"
-    android:versionCode="24"
-    android:versionName="1.4.12">
+    android:versionCode="25"
+    android:versionName="1.4.13">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
@@ -19,6 +19,10 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Salin file besar di background (foreground service + wakelock) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Membuka file APK untuk diinstall -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Izin Shizuku (mode tanpa root lewat Wireless Debugging/ADB) -->
@@ -68,6 +72,12 @@
                 <action android:name="id.animasiid.filebebas.PAIR_CODE" />
             </intent-filter>
         </receiver>
+
+        <!-- Salin file besar di background dengan notifikasi progres -->
+        <service
+            android:name=".CopyService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <!-- Provider sederhana agar file bisa dibuka aplikasi lain -->
         <provider

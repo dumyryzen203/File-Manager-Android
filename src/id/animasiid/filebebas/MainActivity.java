@@ -105,6 +105,8 @@ public class MainActivity extends Activity {
     private static final String SDCARD = T("/storage/emulated/0");
     private static final String SHIZUKU_PKG = T("moe.shizuku.privileged.api");
     private static final int MAX_EDIT_BYTES = 512 * 1024;
+    /** File sebesar ini atau lebih ditawari salin di background. */
+    private static final long BIG_COPY_BYTES = 50L * 1024 * 1024;
 
     private static class Entry {
         String name;
@@ -170,6 +172,7 @@ public class MainActivity extends Activity {
     private final List<String> clipPaths = new ArrayList<>();
     private final List<String> clipNames = new ArrayList<>();
     private final List<Boolean> clipDirs = new ArrayList<>();
+    private final List<Long> clipSizes = new ArrayList<>();
     private final List<Uri> clipSafUris = new ArrayList<>();
     // Thumbnail
     private final android.util.LruCache<String, Bitmap> thumbCache =
@@ -253,11 +256,34 @@ public class MainActivity extends Activity {
         return Lang.T(id);
     }
 
+    private final android.content.BroadcastReceiver copyDoneReceiver =
+            new android.content.BroadcastReceiver() {
+                @Override
+                public void onReceive(Context context, Intent intent) {
+                    boolean ok = intent.getBooleanExtra(T("ok"), false);
+                    boolean wasCancelled = intent.getBooleanExtra(T("cancelled"), false);
+                    String label = intent.getStringExtra(T("label"));
+                    toast(wasCancelled ? T("Penyalinan dibatalkan")
+                            : ok ? T("Penyalinan selesai: ") + label
+                            : T("Penyalinan gagal: ") + label);
+                    if (settingsVisible) { /* halaman Pengaturan tidak berubah */ }
+                    else if (homeVisible) showHome();
+                    else refreshCurrent();
+                }
+            };
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Lang.load(this);
         buildUi();
+        android.content.IntentFilter copyFilter =
+                new android.content.IntentFilter(CopyService.ACTION_DONE);
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(copyDoneReceiver, copyFilter, RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(copyDoneReceiver, copyFilter);
+        }
         maybeAutoCheckUpdate();
         try {
             Shizuku.addRequestPermissionResultListener(permListener);
@@ -311,6 +337,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        try {
+            unregisterReceiver(copyDoneReceiver);
+        } catch (Throwable ignored) {
+        }
         try {
             Shizuku.removeRequestPermissionResultListener(permListener);
             Shizuku.removeBinderReceivedListener(binderReceivedListener);
@@ -1591,10 +1621,12 @@ public class MainActivity extends Activity {
         clipPaths.clear();
         clipNames.clear();
         clipDirs.clear();
+        clipSizes.clear();
         clipSafUris.clear();
         for (Entry e : items) {
             clipNames.add(e.name);
             clipDirs.add(e.isDir);
+            clipSizes.add(e.size);
             if (mode == MODE_SAF) clipSafUris.add(e.uri);
             else clipPaths.add(e.path);
         }
@@ -1899,9 +1931,11 @@ public class MainActivity extends Activity {
         clipPaths.clear();
         clipNames.clear();
         clipDirs.clear();
+        clipSizes.clear();
         clipSafUris.clear();
         clipNames.add(e.name);
         clipDirs.add(e.isDir);
+        clipSizes.add(e.size);
         if (mode == MODE_SAF) clipSafUris.add(e.uri);
         else clipPaths.add(e.path);
         clipName = e.name;
@@ -1936,6 +1970,43 @@ public class MainActivity extends Activity {
             if (!taken) return candidate;
         }
         return name;
+    }
+
+    private long clipTotalBytes() {
+        long total = 0;
+        for (Long size : clipSizes) if (size != null) total += size;
+        return total;
+    }
+
+    /** Pilihan salin di background untuk file besar. Mengembalikan true
+     *  bila dialog ditampilkan (proses menunggu pilihan pengguna). */
+    private boolean offerBackgroundCopy(long totalBytes, List<String> srcs,
+                                        List<String> dests, boolean privileged,
+                                        String label, Runnable normalPaste) {
+        if (totalBytes < BIG_COPY_BYTES) return false;
+        if (privileged && !AdbShell.isConnected()) return false;
+        new AlertDialog.Builder(this)
+                .setTitle(T("Salin di Background?"))
+                .setMessage(T("File ini besar (") + formatBytes(totalBytes)
+                        + T("). Salin di background agar Anda bisa melakukan hal lain ")
+                        + T("selama proses berjalan? Progres tampil di notifikasi ")
+                        + T("dan bisa dibatalkan."))
+                .setPositiveButton(T("Salin di Background"), (d, w) -> {
+                    if (Build.VERSION.SDK_INT >= 33
+                            && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                                    != PackageManager.PERMISSION_GRANTED) {
+                        requestPermissions(new String[]{
+                                Manifest.permission.POST_NOTIFICATIONS}, 3);
+                    }
+                    CopyService.start(this, srcs, dests, totalBytes, privileged, label);
+                    clearClipboard();
+                    updateCopyDestBar();
+                    toast(T("Menyalin di background. Progres ada di notifikasi."));
+                })
+                .setNeutralButton(T("Salin Biasa"), (d, w) -> normalPaste.run())
+                .setNegativeButton(T("Batal"), null)
+                .show();
+        return true;
     }
 
     private void pasteClipboard() {
@@ -1996,6 +2067,18 @@ public class MainActivity extends Activity {
         final String destPath = joinPath(currentPath, name);
         final boolean useService = isPrivilegedMode()
                 || clipMode == MODE_SHIZUKU || clipMode == MODE_ADB;
+        if (!cut && offerBackgroundCopy(clipTotalBytes(),
+                java.util.Collections.singletonList(srcPath),
+                java.util.Collections.singletonList(destPath),
+                useService, name,
+                () -> pastePathNormal(name, srcPath, destPath, useService, false))) {
+            return;
+        }
+        pastePathNormal(name, srcPath, destPath, useService, cut);
+    }
+
+    private void pastePathNormal(String name, String srcPath, String destPath,
+                                 boolean useService, boolean cut) {
         runOp(T("Ditempel: ") + name, () -> {
             boolean ok;
             if (useService) {
@@ -2022,6 +2105,43 @@ public class MainActivity extends Activity {
                     + T("lalu salin lagi ke folder terbatas."));
             return;
         }
+        if (!cut && safUris.isEmpty() && mode != MODE_SAF) {
+            boolean privileged = isPrivilegedMode()
+                    || srcMode == MODE_ADB || srcMode == MODE_SHIZUKU;
+            List<String> dests = new ArrayList<>();
+            java.util.Set<String> usedNames = new java.util.HashSet<>();
+            for (Entry e : allEntries) usedNames.add(e.name);
+            boolean skipSelf = false;
+            for (int i = 0; i < names.size(); i++) {
+                String unique = names.get(i);
+                int dot = unique.lastIndexOf('.');
+                String baseName = dot > 0 && !dirs.get(i) ? unique.substring(0, dot) : unique;
+                String ext = dot > 0 && !dirs.get(i) ? unique.substring(dot) : T("");
+                int n = 1;
+                while (usedNames.contains(unique)) {
+                    unique = baseName + T(" (") + n++ + T(")") + ext;
+                }
+                usedNames.add(unique);
+                if (dirs.get(i) && (currentPath.equals(paths.get(i))
+                        || currentPath.startsWith(paths.get(i) + T("/")))) {
+                    skipSelf = true;
+                }
+                dests.add(joinPath(currentPath, unique));
+            }
+            if (!skipSelf && offerBackgroundCopy(clipTotalBytes(),
+                    new ArrayList<>(paths), dests, privileged,
+                    names.size() + T(" file"),
+                    () -> pasteClipboardMultiNormal(names, paths, dirs, safUris,
+                            srcTree, cut, srcMode))) {
+                return;
+            }
+        }
+        pasteClipboardMultiNormal(names, paths, dirs, safUris, srcTree, cut, srcMode);
+    }
+
+    private void pasteClipboardMultiNormal(List<String> names, List<String> paths,
+                                           List<Boolean> dirs, List<Uri> safUris,
+                                           Uri srcTree, boolean cut, int srcMode) {
         runOp(names.size() + T(" file ditempel"), () -> {
             java.util.Set<String> used = new java.util.HashSet<>();
             for (Entry e : allEntries) used.add(e.name);
@@ -2078,6 +2198,7 @@ public class MainActivity extends Activity {
         clipPaths.clear();
         clipNames.clear();
         clipDirs.clear();
+        clipSizes.clear();
         clipSafUris.clear();
         clipPath = null;
         clipSafUri = null;

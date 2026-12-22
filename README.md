@@ -89,6 +89,10 @@ pairing tidak perlu diulang. Itu aturan Android untuk mode tanpa root.
 - Ganti nama, hapus (termasuk folder beserta isinya, dengan konfirmasi)
 - Salin / potong / tempel, termasuk dari folder terbatas ke folder umum
   dan sebaliknya
+- Salin file besar (50 MB ke atas) ditawari **Salin di Background**: proses
+  berjalan di latar belakang dengan notifikasi progres dan tombol Batal,
+  pengguna bebas melakukan hal lain; hasil ditulis ke file sementara dulu
+  agar tidak ada file setengah jadi
 - Salin Langsung Ke Tujuan (pilih folder tujuan, lalu tombol Salin Disini di bawah), info file, buka file dengan aplikasi lain
 - Tekan lama file/folder langsung mode pilih; ikon tiga titik di bawah membuka menu lengkap satu file
 - Menu Terbaru hanya menampilkan file yang jelas (ekstensi dikenal, bukan cache/tersembunyi aplikasi)
