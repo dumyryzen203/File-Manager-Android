@@ -160,7 +160,9 @@ public class MainActivity extends Activity {
     private boolean selectionMode;
     private final Map<String, Entry> selectedEntries = new LinkedHashMap<>();
     private View selectionBar;
+    private View selectionBottomBar;
     private TextView selectionInfo;
+    private TextView selectAllCheck;
     // Clipboard banyak file
     private final List<String> clipPaths = new ArrayList<>();
     private final List<String> clipNames = new ArrayList<>();
@@ -611,7 +613,7 @@ public class MainActivity extends Activity {
         list.setOnItemLongClickListener((parent, view, position, id) -> {
             Entry e = shownEntries.get(position);
             if (selectionMode) toggleSelection(e);
-            else showEntryMenu(e);
+            else enterSelection(e);
             return true;
         });
 
@@ -717,7 +719,7 @@ public class MainActivity extends Activity {
         grid.setOnItemLongClickListener((parent, view, position, id) -> {
             Entry e = shownEntries.get(position);
             if (selectionMode) toggleSelection(e);
-            else showEntryMenu(e);
+            else enterSelection(e);
             return true;
         });
         applyViewMode();
@@ -744,6 +746,10 @@ public class MainActivity extends Activity {
         bottomView = fabButton;
         root.addView(listFrame, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        selectionBottomBar = buildSelectionBottomBar();
+        selectionBottomBar.setVisibility(View.GONE);
+        root.addView(selectionBottomBar);
 
         setContentView(root);
     }
@@ -896,7 +902,7 @@ public class MainActivity extends Activity {
             modeText = T("Akses semua file: ") + (isAllFilesGranted() ? T("AKTIF") : T("belum aktif"));
         }
         statusView.setText(modeText + T(" • ") + allEntries.size() + T(" item")
-                + T(" • tekan lama file untuk menu"));
+                + T(" • tekan lama file untuk memilih"));
         if (headerTitle != null) headerTitle.setText(folderTitle());
         if (pathView != null) {
             pathView.setText(virtualTitle != null ? virtualTitle
@@ -1426,30 +1432,65 @@ public class MainActivity extends Activity {
         return e.path != null ? e.path : String.valueOf(e.uri);
     }
 
+    /** Bilah atas mode pilih: jumlah/ukuran di kiri, "Pilih semua"
+     *  dengan kotak centang di kanan. Aksi-aksinya ada di bilah bawah. */
     private View buildSelectionBar() {
         LinearLayout bar = new LinearLayout(this);
-        bar.setOrientation(LinearLayout.VERTICAL);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setBackgroundColor(cSelBg());
-        bar.setPadding(dp(14), dp(8), dp(14), dp(8));
+        bar.setPadding(dp(16), dp(8), dp(8), dp(8));
         selectionInfo = new TextView(this);
         selectionInfo.setTextSize(16);
         selectionInfo.setTextColor(isDarkTheme() ? 0xFF7FE3B8 : 0xFF0B5C3F);
         selectionInfo.setTypeface(Typeface.create(T("sans-serif-medium"), Typeface.NORMAL));
-        bar.addView(selectionInfo);
-        HorizontalScrollView scroll = new HorizontalScrollView(this);
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(0, dp(6), 0, 0);
-        String[] labels = {T("Pilih semua"), T("Salin"), T("Potong"), T("Bagikan"), T("Hapus"), T("Batal")};
-        for (String label : labels) {
-            Button b = makeButton(label, v -> selectionAction(label));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.setMargins(0, 0, dp(8), 0);
-            row.addView(b, lp);
+        bar.addView(selectionInfo, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout selectAll = new LinearLayout(this);
+        selectAll.setOrientation(LinearLayout.HORIZONTAL);
+        selectAll.setGravity(Gravity.CENTER_VERTICAL);
+        selectAll.setPadding(dp(10), dp(6), dp(8), dp(6));
+        TextView selectAllLabel = new TextView(this);
+        selectAllLabel.setText(T("Pilih semua"));
+        selectAllLabel.setTextSize(15);
+        selectAllLabel.setTextColor(isDarkTheme() ? 0xFF7FE3B8 : 0xFF0B5C3F);
+        selectAll.addView(selectAllLabel);
+        selectAllCheck = new TextView(this);
+        selectAllCheck.setText(T("☐"));
+        selectAllCheck.setTextSize(26);
+        selectAllCheck.setGravity(Gravity.CENTER);
+        selectAllCheck.setPadding(dp(6), 0, 0, 0);
+        selectAll.addView(selectAllCheck);
+        selectAll.setContentDescription(T("Pilih semua"));
+        selectAll.setOnClickListener(v -> selectionAction(T("Pilih semua")));
+        bar.addView(selectAll);
+        return bar;
+    }
+
+    /** Bilah bawah mode pilih: ikon saja tanpa tulisan —
+     *  Salin, Potong, Bagikan, Hapus, Lainnya, Batal. */
+    private View buildSelectionBottomBar() {
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setBackgroundColor(cSelBg());
+        bar.setPadding(dp(6), dp(4), dp(6), dp(8));
+        String[] labels = {T("Salin"), T("Potong"), T("Bagikan"),
+                T("Hapus"), T("Lainnya"), T("Batal")};
+        int[] kinds = {SelectionIconDrawable.COPY, SelectionIconDrawable.CUT,
+                SelectionIconDrawable.SHARE, SelectionIconDrawable.DELETE,
+                SelectionIconDrawable.MORE, SelectionIconDrawable.CLOSE};
+        for (int i = 0; i < labels.length; i++) {
+            final String label = labels[i];
+            ImageView icon = new ImageView(this);
+            icon.setImageDrawable(new SelectionIconDrawable(
+                    isDarkTheme() ? 0xFF7FE3B8 : 0xFF0B5C3F, kinds[i]));
+            icon.setPadding(dp(14), dp(10), dp(14), dp(10));
+            icon.setContentDescription(label);
+            if (Build.VERSION.SDK_INT >= 26) icon.setTooltipText(label);
+            icon.setOnClickListener(v -> selectionAction(label));
+            bar.addView(icon, new LinearLayout.LayoutParams(0, dp(56), 1f));
         }
-        scroll.addView(row);
-        bar.addView(scroll);
         return bar;
     }
 
@@ -1458,6 +1499,8 @@ public class MainActivity extends Activity {
         selectedEntries.clear();
         selectedEntries.put(entryKey(e), e);
         if (selectionBar != null) selectionBar.setVisibility(View.VISIBLE);
+        if (selectionBottomBar != null) selectionBottomBar.setVisibility(View.VISIBLE);
+        if (fabButton != null) fabButton.setVisibility(View.GONE);
         updateSelectionInfo();
         notifyAdapters();
         toast(T("Mode pilih: ketuk file lain untuk menambah, atau Pilih semua."));
@@ -1467,6 +1510,10 @@ public class MainActivity extends Activity {
         selectionMode = false;
         selectedEntries.clear();
         if (selectionBar != null) selectionBar.setVisibility(View.GONE);
+        if (selectionBottomBar != null) selectionBottomBar.setVisibility(View.GONE);
+        if (fabButton != null && !homeVisible && !settingsVisible) {
+            fabButton.setVisibility(View.VISIBLE);
+        }
         notifyAdapters();
     }
 
@@ -1487,6 +1534,12 @@ public class MainActivity extends Activity {
         for (Entry e : selectedEntries.values()) if (!e.isDir) total += e.size;
         if (selectionInfo != null) {
             selectionInfo.setText(selectedEntries.size() + T(" dipilih • ") + formatSize(total));
+        }
+        if (selectAllCheck != null) {
+            boolean all = !shownEntries.isEmpty()
+                    && selectedEntries.size() >= shownEntries.size();
+            selectAllCheck.setText(all ? T("☑") : T("☐"));
+            selectAllCheck.setTextColor(all ? 0xFF0B8A5F : 0xFF999999);
         }
     }
 
@@ -1515,6 +1568,10 @@ public class MainActivity extends Activity {
                 break;
             case "Hapus":
                 deleteSelection(items);
+                break;
+            case "Lainnya":
+                if (items.size() == 1) showEntryMenu(items.get(0));
+                else toast(T("Pilih satu file saja untuk menu lainnya."));
                 break;
             default:
                 exitSelection();
@@ -1785,7 +1842,6 @@ public class MainActivity extends Activity {
         List<String> options = new ArrayList<>();
         if (!e.isDir) options.add(T("Buka"));
         options.add(T("Bagikan"));
-        options.add(T("Pilih banyak file"));
         if (!e.isDir && isTextFile(e.name) && e.size <= MAX_EDIT_BYTES) options.add(T("Lihat / edit teks"));
         options.add(T("Salin"));
         options.add(T("Potong (pindah)"));
@@ -1801,10 +1857,16 @@ public class MainActivity extends Activity {
                 .setTitle((e.isDir ? T("📁 ") : T("📄 ")) + e.name)
                 .setItems(options.toArray(new String[0]), (d, which) -> {
                     String choice = options.get(which);
-                    switch (Lang.key(choice)) {
+                    String key = Lang.key(choice);
+                    // Aksi yang mengubah file menutup mode pilih dulu;
+                    // Buka/Info/Bagikan tidak mengubah daftar.
+                    if (!key.equals("Buka") && !key.equals("Info")
+                            && !key.equals("Bagikan")) {
+                        exitSelection();
+                    }
+                    switch (key) {
                         case "Buka": openEntry(e); break;
                         case "Bagikan": shareEntry(e); break;
-                        case "Pilih banyak file": enterSelection(e); break;
                         case "Lihat / edit teks": editTextFile(e); break;
                         case "Salin": setClipboard(e, false); break;
                         case "Potong (pindah)": setClipboard(e, true); break;

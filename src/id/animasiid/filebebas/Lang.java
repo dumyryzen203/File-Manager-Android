@@ -54,7 +54,7 @@ final class Lang {
         put(" \u2014 unduh & pasang versi baru dari dalam aplikasi", " \u2014 download & install the new version from within the app");
         put(" \u2022 Bebas ", " \u2022 Free ");
         put(" \u2022 Terpakai ", " \u2022 Used ");
-        put(" \u2022 tekan lama file untuk menu", " \u2022 long-press a file for the menu");
+        put(" \u2022 tekan lama file untuk memilih", " \u2022 long-press a file to select it");
         put("\"Install aplikasi tidak dikenal\" untuk FileBebas. ", "\"Install unknown apps\" for FileBebas. ");
         put("\"Nomor bentukan / Build number\" 7 kali.\n", "\"Build number\" 7 times.\n");
         put("\"Pasangkan perangkat dengan kode pemasangan\" masih terbuka ", "\"Pair device with pairing code\" is still open ");
@@ -349,10 +349,10 @@ final class Lang {
         put("Penyimpanan internal", "Internal storage");
         put("Periksa pembaruan", "Check for updates");
         put("Periksa pembaruan, atau pemeriksaan otomatis maksimal ", "Check for updates, or automatic checks at most ");
-        put("Pilih banyak file", "Select multiple files");
         put("Pilih file untuk dibagikan (folder tidak bisa dibagikan).", "Choose files to share (folders cannot be shared).");
         put("Pilih folder lain", "Choose another folder");
         put("Pilih foldernya, lalu tekan \"Gunakan folder ini\" / Izinkan. ", "Pick the folder, then tap \"Use this folder\" / Allow. ");
+        put("Pilih satu file saja untuk menu lainnya.", "Select just one file for the other-actions menu.");
         put("Pilih semua", "Select all");
         put("Pindahkan file dari folder Download ke sini", "Move files from the Download folder here");
         put("Pindahkan ke Folder aman", "Move to Safe folder");
