@@ -1,6 +1,8 @@
 {
-  "versionCode": 21,
-  "versionName": "1.4.9",
+  "versionCode": 22,
+  "versionName": "1.4.10",
+  "encoding": "base64",
+  "downloadBytes": 8018568,
   "apkParts": [
     "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.000",
     "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.001",
@@ -11,6 +13,6 @@
     "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.006",
     "https://raw.githubusercontent.com/dumyryzen203/File-Manager-Android/main/FileBebas.apk.b64.007"
   ],
-  "sha256": "c6c00071fd480c5bf24bcd179e3034ebdf15756ddabb3a7bd37531ebbf485a8f",
-  "notes": "Tekan lama file langsung masuk mode pilih (menu Pilih banyak file dihapus); Pilih semua dengan centang di atas; Salin/Potong/Bagikan/Hapus/Lainnya/Batal jadi ikon tanpa tulisan di bawah. / Long-press a file to select it directly (the Select multiple files menu is gone); Select all with a checkbox on top; Copy/Cut/Share/Delete/More/Cancel are now icon-only at the bottom."
+  "sha256": "dbf3b5cbac11f4ea9d0567129963d933b813766cef68c14bd509a09b53d3ce92",
+  "notes": "Pembaruan hemat data: mulai versi berikutnya unduhan pembaruan sekitar 5,4 MB (sebelumnya 8,0 MB) karena APK dikompres dulu; dialog pembaruan kini menampilkan ukuran unduhan. Pembaruan ke 1.4.10 ini masih memakai format lama agar versi 1.4.9 bisa naik. / Data-saving updates: from the next version, update downloads are about 5.4 MB (was 8.0 MB) because the APK is compressed first; the update dialog now shows the download size. This 1.4.10 update still uses the old format so 1.4.9 can upgrade."
 }
