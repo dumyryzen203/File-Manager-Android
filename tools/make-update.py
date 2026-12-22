@@ -30,6 +30,10 @@ payload = apk if args.legacy else gzip.compress(apk, compresslevel=9, mtime=0)
 b64 = base64.b64encode(payload)
 parts = args.parts or max(1, (len(b64) + 900_000 - 1) // 900_000)
 size = (len(b64) + parts - 1) // parts
+# Ukuran bagian harus kelipatan 4 agar tiap bagian utuh sebagai Base64
+# (decoder Android menolak bagian yang terpotong di tengah kelompok
+# 4 karakter: "bad base-64").
+size = (size + 3) // 4 * 4
 out = pathlib.Path(args.out)
 out.mkdir(parents=True, exist_ok=True)
 stem = "FileBebas.apk.b64" if args.legacy else "FileBebas.apk.gz.b64"

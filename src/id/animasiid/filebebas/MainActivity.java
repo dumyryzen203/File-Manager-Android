@@ -3112,8 +3112,16 @@ public class MainActivity extends Activity {
                 // (.apk.b64.NNN) tetap didukung.
                 boolean gzipped = encoding != null
                         && encoding.toLowerCase(Locale.ROOT).contains(T("gzip"));
-                for (String u : urls) if (u.contains(T(".gz"))) gzipped = true;
-                // Tahap 1: unduh semua bagian, gabung jadi satu file sementara.
+                boolean encoded = false;
+                for (String u : urls) {
+                    if (u.contains(T(".gz"))) gzipped = true;
+                    if (u.contains(T(".b64"))) encoded = true;
+                }
+                // Tahap 1: unduh semua bagian apa adanya, gabung jadi satu
+                // file sementara. Base64 TIDAK dibuka per bagian: batas
+                // bagian bisa jatuh di tengah kelompok 4 karakter Base64
+                // dan decoder Android menolaknya ("bad base-64", bug
+                // 1.4.11). Penggabungan dulu membuat batas itu hilang.
                 try (OutputStream out = new FileOutputStream(temp)) {
                     for (int partIndex = 0; partIndex < urls.size(); partIndex++) {
                         String partUrl = urls.get(partIndex);
@@ -3123,12 +3131,7 @@ public class MainActivity extends Activity {
                         conn.setReadTimeout(30000);
                         conn.setInstanceFollowRedirects(true);
                         try {
-                            boolean encoded = partUrl.contains(T(".b64"));
-                            InputStream rawIn = conn.getInputStream();
-                            InputStream in = encoded
-                                    ? new android.util.Base64InputStream(rawIn,
-                                            android.util.Base64.DEFAULT)
-                                    : rawIn;
+                            InputStream in = conn.getInputStream();
                             byte[] buf = new byte[64 * 1024];
                             int n;
                             while ((n = in.read(buf)) > 0) {
@@ -3142,12 +3145,17 @@ public class MainActivity extends Activity {
                         runOnUiThread(() -> progress.setProgress(pct));
                     }
                 }
-                // Tahap 2: buka kompresinya (bila gzip) sambil menghitung
-                // SHA-256 APK hasil akhir.
-                try (InputStream in = gzipped
-                                ? new java.util.zip.GZIPInputStream(
-                                        new FileInputStream(temp))
-                                : new FileInputStream(temp);
+                // Tahap 2: buka Base64 (sekali, atas gabungan utuh) lalu
+                // gzip bila ada, sambil menghitung SHA-256 APK hasil akhir.
+                InputStream decoded = new FileInputStream(temp);
+                if (encoded) {
+                    decoded = new android.util.Base64InputStream(decoded,
+                            android.util.Base64.DEFAULT);
+                }
+                if (gzipped) {
+                    decoded = new java.util.zip.GZIPInputStream(decoded);
+                }
+                try (InputStream in = decoded;
                      OutputStream out = new FileOutputStream(dest)) {
                     byte[] buf = new byte[64 * 1024];
                     int n;
